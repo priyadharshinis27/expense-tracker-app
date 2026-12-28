@@ -5,6 +5,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.own.myexpensetracker.views.AddExpense
+import com.own.myexpensetracker.views.AddNewCatergory
 import com.own.myexpensetracker.views.ExpenseList
 import com.own.myexpensetracker.views.MyDashBoard
 
@@ -22,6 +23,9 @@ fun AppNavHost()
         }
         composable("expense_list"){
             ExpenseList(navController)
+        }
+        composable("add_category"){
+            AddNewCatergory(navController)
         }
     }
 

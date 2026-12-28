@@ -1,10 +1,8 @@
-package com.own.myexpensetracker.views
+package com.own.myexpensetracker.views.common
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -20,7 +18,8 @@ import com.own.myexpensetracker.ui.theme.BlueTheme
 fun CommonScaffold(
     title: String,
     onBackClick: (() -> Unit)? = null,
-    content: @Composable (PaddingValues) -> Unit
+    bottomAppBar: @Composable () -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit,
 )
 {
     Scaffold(
@@ -39,6 +38,8 @@ fun CommonScaffold(
             )
 
         },
-        content = content
+        bottomBar = bottomAppBar,
+        content = content,
+
     )
 }
