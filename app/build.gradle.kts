@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.room.db)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.hilt.android)
 }
 
 android {
@@ -36,7 +38,10 @@ android {
         compose = true
     }
 }
-
+ktlint {
+    android.set(true) // Enables Android Kotlin style guide rules
+    ignoreFailures.set(false) // Fails the check if style errors are found
+}
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -54,7 +59,8 @@ dependencies {
     implementation(libs.androidx.room3.common)
     implementation(libs.androidx.room3.runtime)
     ksp(libs.androidx.room3.compiler)
-
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
     implementation(libs.material)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
@@ -65,4 +71,5 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 }

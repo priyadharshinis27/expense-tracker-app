@@ -8,9 +8,8 @@ import androidx.room3.PrimaryKey
 data class Category(
     @PrimaryKey(autoGenerate = true)
     var categoryId: Int = 0,
-
     @ColumnInfo(name = "CategoryTitle")
     var categoryTitle: String,
-
     @ColumnInfo(name = "Info")
-    var additionalInfo: String)
+    var additionalInfo: String,
+)

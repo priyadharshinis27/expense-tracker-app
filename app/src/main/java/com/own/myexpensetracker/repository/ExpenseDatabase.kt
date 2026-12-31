@@ -8,14 +8,12 @@ import com.own.myexpensetracker.model.Category
 import com.own.myexpensetracker.model.Expense
 
 @Database(
-    entities = [Expense::class,  Category::class ],
+    entities = [Expense::class, Category::class ],
     version = 1,
-    exportSchema = false
+    exportSchema = false,
 )
-abstract class ExpenseDatabase : RoomDatabase(){
-
+abstract class ExpenseDatabase : RoomDatabase() {
     abstract fun expenseDao(): ExpenseDao
 
     abstract fun categoryDao(): CategoryDao
-
 }

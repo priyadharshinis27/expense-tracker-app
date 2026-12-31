@@ -10,23 +10,20 @@ import com.own.myexpensetracker.views.ExpenseList
 import com.own.myexpensetracker.views.MyDashBoard
 
 @Composable
-fun AppNavHost()
-{
+fun AppNavHost() {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = "dashboard")
-    {
-        composable("dashboard"){
+    NavHost(navController = navController, startDestination = "dashboard") {
+        composable("dashboard") {
             MyDashBoard(navController)
         }
-        composable("add_expense"){
+        composable("add_expense") {
             AddExpense(navController)
         }
-        composable("expense_list"){
+        composable("expense_list") {
             ExpenseList(navController)
         }
-        composable("add_category"){
+        composable("add_category") {
             AddNewCatergory(navController)
         }
     }
-
 }

@@ -8,15 +8,12 @@ import androidx.room3.PrimaryKey
 data class Expense(
     @PrimaryKey(autoGenerate = true)
     var id: Int = 0,
-
     @ColumnInfo(name = "Amount")
     var amount: Int = 0,
-
     @ColumnInfo(name = "Category")
     var category: String,
-
     @ColumnInfo(name = "Date")
-    var date : String,
-
+    var date: String,
     @ColumnInfo(name = "PaymentMode")
-    var paymentMode: String)
+    var paymentMode: String,
+)

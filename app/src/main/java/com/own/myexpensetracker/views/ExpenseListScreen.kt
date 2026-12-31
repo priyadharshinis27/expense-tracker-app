@@ -1,5 +1,7 @@
 package com.own.myexpensetracker.views
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,8 +19,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,48 +34,41 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.own.myexpensetracker.MyExpenseTracker
+import com.own.myexpensetracker.interfaces.DateFilters
 import com.own.myexpensetracker.model.Expense
 import com.own.myexpensetracker.viewmodel.ExpenseListViewModel
 import com.own.myexpensetracker.views.common.CommonScaffold
 import kotlin.text.take
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun ExpenseList(navController: NavController)
-{
-    val application =
-        LocalContext.current.applicationContext as MyExpenseTracker
-    val viewModel: ExpenseListViewModel = viewModel(
-        factory = viewModelFactory {
-            initializer {
-                ExpenseListViewModel(application.repository)
-            }
-        }
-    )
+fun ExpenseList(navController: NavController) {
+    val viewModel: ExpenseListViewModel = hiltViewModel()
     CommonScaffold(
         title = "My Expense Tracker",
+        onBackClick = { navController.popBackStack() },
     ) { innerPadding ->
         val expenses by viewModel.expenses.collectAsStateWithLifecycle()
         var totalAmount by remember(expenses) { mutableStateOf<Int>(expenses.sumOf { it.amount }) }
+        val selectedFilter by viewModel.selectedFilter.collectAsStateWithLifecycle()
 
         Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .padding(16.dp)
+            modifier =
+                Modifier
+                    .padding(innerPadding)
+                    .padding(16.dp),
         ) {
             Text(
                 text = "Welcome to Expense Tracker",
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
 
             Row {
@@ -81,46 +78,34 @@ fun ExpenseList(navController: NavController)
                     Text("Add Expense")
                 }
                 Spacer(modifier = Modifier.height(16.dp))
-
-                Button(onClick = {
-                    navController.popBackStack()
-                }) {
-                    Text("Back")
-                }
             }
 
-
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                modifier =
+                    Modifier
+                        .fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-
                 // 1. Total Spent Section
                 item {
-                    TotalSpentSection(totalAmount)
+                    totalSpentSection(totalAmount)
                 }
 
                 // 2. Horizontal Filter summary
                 if (expenses.isNotEmpty()) {
-
                     item {
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            AssistChip(
-                                onClick = { totalAmount = 1800 },
-                                label = { Text("Today") }
-                            )
-                            AssistChip(
-                                onClick = { totalAmount = 1700 },
-                                label = { Text("Yesterday") }
-                            )
-                            AssistChip(
-                                onClick = { totalAmount = 7090 },
-                                label = { Text("This Month") }
-                            )
+                            DateFilters.entries.forEach { filter ->
+                                FilterChip(
+                                    selected = selectedFilter == filter,
+                                    onClick = { viewModel.setFilter(filter) },
+                                    label = { Text(filter.label) },
+                                )
+                            }
                         }
                     }
                 }
@@ -132,7 +117,7 @@ fun ExpenseList(navController: NavController)
                     Text(
                         text = "Recent Expenses",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
                     )
                 }
 
@@ -143,19 +128,20 @@ fun ExpenseList(navController: NavController)
                             text = "No expenses yet. Tap + to add your first entry.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .padding(vertical = 24.dp)
-                                .clickable {
-                                    navController.navigate("add_expense")
-                                }
+                            modifier =
+                                Modifier
+                                    .padding(vertical = 24.dp)
+                                    .clickable {
+                                        navController.navigate("add_expense")
+                                    },
                         )
                     }
                 } else {
                     items(
                         items = expenses,
-                        key = { expense -> expense.id }
+                        key = { expense -> expense.id },
                     ) { expense ->
-                        ExpenseDashboardRow(expense)
+                        expenseDashboardRow(expense)
                     }
                 }
             }
@@ -164,43 +150,58 @@ fun ExpenseList(navController: NavController)
 }
 
 @Composable
-fun TotalSpentSection(currentTotal: Int)
-{
-    Column(modifier = Modifier.padding(vertical = 8.dp)) {
-        Text(
-            text = "TOTAL SPENT",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text =  "₹${String.format("%,d", currentTotal)}",
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold
-        )
+fun totalSpentSection(currentTotal: Int) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+            ),
+        elevation =
+            CardDefaults.cardElevation(
+                defaultElevation = 4.dp,
+            ),
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Text(
+                text = "Total Spent",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "₹${String.format("%,d", currentTotal)}",
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold,
+            )
+        }
     }
 }
+
 @Composable
-fun ExpenseDashboardRow(expense: Expense) {
+fun expenseDashboardRow(expense: Expense) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         // First letter avatar badge (Zero icon mapping needed)
         Box(
-            modifier = Modifier
-                .size(42.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center
+            modifier =
+                Modifier
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = expense.category.take(1).uppercase(),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
         }
 
@@ -211,12 +212,12 @@ fun ExpenseDashboardRow(expense: Expense) {
             Text(
                 text = expense.category,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
             )
             Text(
                 text = expense.date,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
@@ -224,15 +225,15 @@ fun ExpenseDashboardRow(expense: Expense) {
         Text(
             text = "₹${String.format("%,d", expense.amount)}",
             style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
-fun ExpenseListPreview()
-{
+fun expenseListPreview() {
     var navController = rememberNavController()
     ExpenseList(navController)
 }

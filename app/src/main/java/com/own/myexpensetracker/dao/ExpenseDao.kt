@@ -1,19 +1,19 @@
 package com.own.myexpensetracker.dao
 
+import androidx.room3.Dao
+import androidx.room3.Delete
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Update
-import androidx.room3.Delete
-import androidx.room3.Dao
-import androidx.room3.Insert
 import com.own.myexpensetracker.model.Expense
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ExpenseDao {
-
     // CREATE
-    @Insert
-    suspend fun insertExpense(expense: Expense)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertExpense(expense: Expense): Long
 
     // READ
     @Query("SELECT * FROM expenses")
@@ -25,9 +25,9 @@ interface ExpenseDao {
 
     // UPDATE
     @Update
-    suspend fun updateExpense(expense: Expense)
+    suspend fun updateExpense(expense: Expense): Int
 
     // DELETE
     @Delete
-    suspend fun deleteExpense(expense: Expense)
+    suspend fun deleteExpense(expense: Expense): Int
 }
